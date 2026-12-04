@@ -10,6 +10,7 @@ import { Desktop } from './components/Desktop';
 import { useEffect, useState } from 'react';
 import moment from 'moment/moment.js'
 import { PowerMode, WindowKind } from "./store/types";
+import { publicAsset } from "./publicAsset";
 
 function App() {
 
@@ -87,18 +88,18 @@ function App() {
   };
 
   const dockItems: DockAppItem[] = [
-    { label: "Finder", source: "/dock/Finder.png", onClick: () => open("finder") },
-    { label: "Chrome", source: "/dock/Chrome.png", onClick: () => open("chrome") },
-    { label: "App Store", source: "/dock/AppStore.png", onClick: () => open("appStore") },
-    { label: "Mensagens", source: "/dock/Messages.png", onClick: () => open("messages") },
-    { label: "Mapas", source: "/dock/maps.png", onClick: () => open("maps") },
-    { label: "Contatos", source: "/dock/Contacts.png", onClick: () => open("contacts") },
-    { label: "Mail", source: "/dock/email.png", onClick: () => open("mail") },
-    { label: "Podcasts", source: "/dock/Podcasts.png", onClick: () => open("podcasts") },
-    { label: "Lembretes", source: "/dock/Reminders.png", onClick: () => open("reminders") },
-    { label: "Notas", source: "/dock/Notes.png", onClick: () => open("notes") },
-    { label: "Ajustes", source: "/dock/SystemPreferences.png", onClick: () => open("settings") },
-    { label: "Lixeira", source: "/dock/Bin.png", separatorBefore: true, onClick: () => open("trash") },
+    { label: "Finder", source: publicAsset("/dock/Finder.png"), onClick: () => open("finder") },
+    { label: "Chrome", source: publicAsset("/dock/Chrome.png"), onClick: () => open("chrome") },
+    { label: "App Store", source: publicAsset("/dock/AppStore.png"), onClick: () => open("appStore") },
+    { label: "Mensagens", source: publicAsset("/dock/Messages.png"), onClick: () => open("messages") },
+    { label: "Mapas", source: publicAsset("/dock/maps.png"), onClick: () => open("maps") },
+    { label: "Contatos", source: publicAsset("/dock/Contacts.png"), onClick: () => open("contacts") },
+    { label: "Mail", source: publicAsset("/dock/email.png"), onClick: () => open("mail") },
+    { label: "Podcasts", source: publicAsset("/dock/Podcasts.png"), onClick: () => open("podcasts") },
+    { label: "Lembretes", source: publicAsset("/dock/Reminders.png"), onClick: () => open("reminders") },
+    { label: "Notas", source: publicAsset("/dock/Notes.png"), onClick: () => open("notes") },
+    { label: "Ajustes", source: publicAsset("/dock/SystemPreferences.png"), onClick: () => open("settings") },
+    { label: "Lixeira", source: publicAsset("/dock/Bin.png"), separatorBefore: true, onClick: () => open("trash") },
   ];
 
   return (

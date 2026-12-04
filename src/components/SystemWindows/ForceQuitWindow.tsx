@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { closeKind } from "../../store/store";
 import { WindowKind } from "../../store/types";
+import { publicAsset } from "../../publicAsset";
 import { ActionButton, AppRow, DialogActions, Note, Padded, Side, Split } from "./styles";
 import { windowOrigin, WindowShell } from "./WindowShell";
 
@@ -19,13 +20,13 @@ interface QuitApp {
 }
 
 const apps: QuitApp[] = [
-  { name: "Finder", kind: "finder", source: "/dock/Finder.png" },
-  { name: "Google Chrome", kind: "chrome", source: "/dock/Chrome.png" },
-  { name: "App Store", kind: "appStore", source: "/dock/AppStore.png" },
-  { name: "Mensagens", kind: "messages", source: "/dock/Messages.png" },
-  { name: "Mapas", kind: "maps", source: "/dock/maps.png" },
-  { name: "Notas", kind: "notes", source: "/dock/Notes.png" },
-  { name: "Ajustes do Sistema", kind: "settings", source: "/dock/SystemPreferences.png" },
+  { name: "Finder", kind: "finder", source: publicAsset("/dock/Finder.png") },
+  { name: "Google Chrome", kind: "chrome", source: publicAsset("/dock/Chrome.png") },
+  { name: "App Store", kind: "appStore", source: publicAsset("/dock/AppStore.png") },
+  { name: "Mensagens", kind: "messages", source: publicAsset("/dock/Messages.png") },
+  { name: "Mapas", kind: "maps", source: publicAsset("/dock/maps.png") },
+  { name: "Notas", kind: "notes", source: publicAsset("/dock/Notes.png") },
+  { name: "Ajustes do Sistema", kind: "settings", source: publicAsset("/dock/SystemPreferences.png") },
 ];
 
 export const ForceQuitWindow: React.FC<ForceQuitWindowProps> = ({ windowId, zIndex, onClose, onFocus }) => {
