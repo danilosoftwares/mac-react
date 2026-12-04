@@ -8,7 +8,9 @@
 The purpose of the project is to create an image of mac big sur, trying to replicate some features and images
 
 ## *See live:*
-https://mac-react-five.vercel.app/
+https://danilosoftwares.github.io/mac-react/
+
+Publishing uses the free GitHub Pages site. A push to `master` runs `.github/workflows/pages.yml` and replaces the old Vercel address.
 
 ## *Installing*
 
