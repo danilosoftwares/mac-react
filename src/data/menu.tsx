@@ -10,16 +10,19 @@ export const menu = {
       image: apple,
       child: [
         {
-          label: "About This Mac"
+          label: "About This Mac",
+          action: "about"
         },
         {
           label: "-"
         },
         {
-          label: "System Preferences..."
+          label: "System Preferences...",
+          action: "settings"
         },
         {
-          label: "App Store..."
+          label: "App Store...",
+          action: "appStore"
         },
         {
           label: "-"
@@ -29,19 +32,23 @@ export const menu = {
         },
         {
           label: "Force Quit Finder",
+          action: "forceQuit",
           shortcut: "⌥⇧⌘Q"
         },
         {
           label: "-"
         },
         {
-          label: "Sleep..."
+          label: "Sleep...",
+          action: "sleep"
         },
         {
-          label: "Restart..."
+          label: "Restart...",
+          action: "restart"
         },
         {
-          label: "Shut Down..."
+          label: "Shut Down...",
+          action: "shutdown"
         },
         {
           label: "-"
@@ -93,6 +100,7 @@ export const menu = {
       child: [
         {
           label: "New Finder Window",
+          action: "newFinder",
           shortcut: "⌘N"
         },
         {
@@ -120,6 +128,7 @@ export const menu = {
         },
         {
           label: "Close Window",
+          action: "closeFront",
           shortcut: "⌘W"
         },
         {
@@ -127,6 +136,7 @@ export const menu = {
         },
         {
           label: "Get Info",
+          action: "getInfo",
           shortcut: "⌘I"
         },
         {
@@ -487,22 +497,28 @@ export const menu = {
   ],
   right: [
     {
-      image: battery
+      image: battery,
+      action: "battery"
     },
     {
-      image: switch_img
+      image: switch_img,
+      action: "control"
     },
     {
-      image: search
+      image: search,
+      action: "search"
     },
     {
-      image: wifi
+      image: wifi,
+      action: "wifi"
     },
     {
-      label: "Seg Jun 22"
+      label: "Seg Jun 22",
+      action: "calendar"
     },
     {
-      label: "9:41 AM"
+      label: "9:41 AM",
+      action: "calendar"
     }
   ]
 }

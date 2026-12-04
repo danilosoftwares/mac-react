@@ -13,7 +13,7 @@ export const Container = styled.div`
 
 export const MenuBlur = styled.div`
   z-index: 999999999;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--menu-bar);
   /* backdrop-filter: blur(65px); */
   position: absolute;
   height: 24px;
@@ -56,6 +56,11 @@ export const ImageChild = styled.div`
   height: 9px;
   margin-top: -22px;
   left: 214px;
+  color: var(--menu-text);
+
+  svg {
+    fill: currentColor;
+  }
 `
 
 export const AppleImage = styled.img`
@@ -96,9 +101,10 @@ export const NavUnordList = styled.ul`
   float: left;
   padding-inline-start: 0px;
 `
-export const NavListItem = styled.li`
+export const NavListItem = styled.li<{ $pressable?: boolean }>`
   position: relative;
   float: left;
+  cursor: ${(props) => (props.$pressable ? "pointer" : "default")};
 
   :hover > ul {
     display: block;
@@ -129,7 +135,7 @@ export const NavUnordListSub = styled.ul`
   border-radius: 10px;
 
   & > div {
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--menu-panel);
     border: 0.5px solid rgba(0, 0, 0, 0.12);
     box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
     border-radius: 6px;
@@ -204,7 +210,7 @@ export const NavListItemSubSeparete = styled.li`
   margin-bottom: 3px;
   & > div {
     height: 1px;
-    background: rgba(60, 60, 67, 0.18);
+    background: var(--line);
     margin-left: 10px;
     margin-right: 14px;
   }
@@ -229,7 +235,7 @@ export const NavLabelSub = styled.a`
   -ms-letter-spacing: -0.35px;
   text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.15);
   cursor: pointer;
-  color: #3D3D3D;
+  color: var(--menu-text);
   padding-top: 3px;
   padding-bottom: 10px;
   padding-left: 10px;
@@ -257,7 +263,7 @@ export const NavLabelSubShortCut = styled.a`
   text-align: right;
   letter-spacing: -0.25px;
   font-feature-settings: 'zero' on;
-  color: rgba(60, 60, 67, 0.6);
+  color: var(--text-secondary);
   //mix-blend-mode: color-burn;
   opacity: 0.76;
 `
@@ -273,7 +279,7 @@ export const NavUnordListSubLast = styled.ul`
   border-radius: 10px;
 
   & > div {
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--menu-panel);
     border: 0.5px solid rgba(0, 0, 0, 0.12);
     box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
     backdrop-filter: blur(60px);

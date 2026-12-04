@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Container, FormatFilesContainer, LabelFolder, LabelFolderContainer, PriorNextContainer, SearchFilesContainer, ShareTagFilesContainer, SubContainer,
+  ArrowButton, Container, FormatFilesContainer, LabelFolder, LabelFolderContainer, PriorNextContainer, SearchFilesContainer, ShareTagFilesContainer, SubContainer,
 } from './styles';
 import arrow_left_header from './icons/arrow_left_header.svg';
 import arrow_right_header from './icons/arrow_right_header.svg';
@@ -13,15 +13,23 @@ import search_icon_files from './icons/search_icon_files.svg';
 
 interface propsHeader {
   label?: string;
+  canBack?: boolean;
+  canForward?: boolean;
+  onBack?: () => void;
+  onForward?: () => void;
 }
 
-export const Header: React.FC<propsHeader> = ({ label }) => {
+export const Header: React.FC<propsHeader> = ({ label, canBack = false, canForward = false, onBack, onForward }) => {
   return (
     <Container>
       <SubContainer>
         <PriorNextContainer>
-          <img src={arrow_left_header} alt="icon"></img>
-          <img src={arrow_right_header} alt="icon"></img>
+          <ArrowButton type="button" aria-label="Voltar" disabled={!canBack} onClick={onBack}>
+            <img src={arrow_left_header} alt=""></img>
+          </ArrowButton>
+          <ArrowButton type="button" aria-label="Avançar" disabled={!canForward} onClick={onForward}>
+            <img src={arrow_right_header} alt=""></img>
+          </ArrowButton>
         </PriorNextContainer>
         <LabelFolderContainer>
           <LabelFolder>{label}</LabelFolder>

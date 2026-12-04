@@ -27,7 +27,7 @@ export const FinderContainer = styled.div<propsFinderContainer>`
 
 export const FinderArea = styled.div`
   height: 100%;
-  background: #FFFFFF;
+  background: var(--surface);
   box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.15);
   border-radius: 0px 10px 10px 0px;
 `
@@ -43,11 +43,31 @@ export const FinderContent = styled.div`
 
 export const FinderSide = styled.div`
   width: 234px;
-  background: rgba(225, 225, 224, 0.95);
+  background: var(--sidebar);
   backdrop-filter: blur(80px);
   border-radius: 10px 0px 0px 10px;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+`
+
+export const FinderSideList = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 12px;
+`
+
+export const FinderEmpty = styled.div`
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sfPro, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  color: var(--text-secondary);
 `
 
 export const FinderCloseBar = styled.div`
@@ -60,6 +80,12 @@ export const FinderCloseBar = styled.div`
   display: grid;
   grid-template-columns: 15px 15px 15px;
   gap: 8px;
+  cursor: grab;
+  touch-action: none;
+
+  :active {
+    cursor: grabbing;
+  }
 
   :hover > div > img {
       visibility: visible; 
@@ -113,7 +139,7 @@ export const FinderLabelGroupFolders = styled.label`
   display: flex;
   align-items: flex-end;
   font-feature-settings: 'zero' on;
-  color: rgba(60, 60, 67, 0.4);
+  color: var(--text-secondary);
   margin-bottom: 2px;
 `
 
@@ -126,7 +152,7 @@ export const FinderGroupLine = styled.div<prosFinderGroupLine>`
   border-radius: 7px;
   width: 170px;
   padding: 0px 10px 0px 10px;
-  background-color: ${props => props.selected ? "rgba(0, 0, 0, 0.1)" : "none"};
+  background-color: ${props => props.selected ? "var(--selected)" : "none"};
   cursor: pointer;
 
 `
@@ -138,7 +164,7 @@ export const FinderLabelGroup = styled.label`
   font-size: 14px;
   line-height: 17px;
   letter-spacing: 0.08px;
-  color: #434343;
+  color: var(--text);
   margin-top: 6px;
   margin-bottom: 6px;
   cursor: pointer;

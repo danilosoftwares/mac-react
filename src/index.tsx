@@ -7,12 +7,17 @@ import './fonts/FontsFree-Net-SFProText-Regular.ttf';
 import { Provider } from 'react-redux';
 import { store } from "./store"
 import { SplashScreen } from './components/SplashScreen';
+import { applyAppearance, readAppearance, ThemeProvider } from "./theme/appearance";
+
+applyAppearance(readAppearance());
 
 ReactDOM.render(
   <React.StrictMode>
     <SplashScreen>
       <Provider store={store}>
-        <App />
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
       </Provider>
     </SplashScreen>
   </React.StrictMode>,

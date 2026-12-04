@@ -1,14 +1,15 @@
 import logo from './limpo.jpeg';
 import { MenuMac } from './components/MenuMac';
-import { Dock, DockItem } from './components/DockContainer';
+import { Dock, DockAppItem } from './components/DockContainer';
 import './App.css';
 import { menu } from './data/menu';
 import { RootState } from "./store";
 import { useDispatch, useSelector } from 'react-redux';
-import { increment } from "./store/store";
+import { closeFront, openWindow } from "./store/store";
 import { Desktop } from './components/Desktop';
 import { useEffect, useState } from 'react';
 import moment from 'moment/moment.js'
+import { PowerMode, WindowKind } from "./store/types";
 
 function App() {
 
@@ -23,25 +24,89 @@ function App() {
     setMenuChanged(newValue);
   },[]);
 
+  const open = (kind: WindowKind, power?: PowerMode) => {
+    dispatch(openWindow({ kind, power }));
+  };
+
+  const onMenuAction = (action: string) => {
+    switch (action) {
+      case "about":
+        open("about");
+        break;
+      case "settings":
+        open("settings");
+        break;
+      case "forceQuit":
+        open("forceQuit");
+        break;
+      case "sleep":
+        open("power", "sleep");
+        break;
+      case "restart":
+        window.location.reload();
+        break;
+      case "shutdown":
+        open("power", "shutdown");
+        break;
+      case "newFinder":
+        open("finder");
+        break;
+      case "getInfo":
+        open("getInfo");
+        break;
+      case "closeFront":
+        dispatch(closeFront());
+        break;
+      case "appStore":
+        open("appStore");
+        break;
+      default: {
+        const kinds: WindowKind[] = [
+          "finder",
+          "about",
+          "settings",
+          "forceQuit",
+          "getInfo",
+          "chrome",
+          "messages",
+          "notes",
+          "maps",
+          "appStore",
+          "contacts",
+          "mail",
+          "podcasts",
+          "reminders",
+          "trash",
+        ];
+        if (kinds.includes(action as WindowKind)) {
+          open(action as WindowKind);
+        }
+        break;
+      }
+    }
+  };
+
+  const dockItems: DockAppItem[] = [
+    { label: "Finder", source: "/dock/Finder.png", onClick: () => open("finder") },
+    { label: "Chrome", source: "/dock/Chrome.png", onClick: () => open("chrome") },
+    { label: "App Store", source: "/dock/AppStore.png", onClick: () => open("appStore") },
+    { label: "Mensagens", source: "/dock/Messages.png", onClick: () => open("messages") },
+    { label: "Mapas", source: "/dock/maps.png", onClick: () => open("maps") },
+    { label: "Contatos", source: "/dock/Contacts.png", onClick: () => open("contacts") },
+    { label: "Mail", source: "/dock/email.png", onClick: () => open("mail") },
+    { label: "Podcasts", source: "/dock/Podcasts.png", onClick: () => open("podcasts") },
+    { label: "Lembretes", source: "/dock/Reminders.png", onClick: () => open("reminders") },
+    { label: "Notas", source: "/dock/Notes.png", onClick: () => open("notes") },
+    { label: "Ajustes", source: "/dock/SystemPreferences.png", onClick: () => open("settings") },
+    { label: "Lixeira", source: "/dock/Bin.png", separatorBefore: true, onClick: () => open("trash") },
+  ];
+
   return (
     <div className="App">
       <img src={logo} className="App-logo" alt="logo" />
-      <MenuMac data={menuChanged} />
+      <MenuMac data={menuChanged} onAction={onMenuAction} />
       <Desktop finders={listFinders ? listFinders : []}></Desktop>
-      <Dock>
-        <DockItem onClick={() => dispatch(increment())} source="/dock/Finder.png" ></DockItem>
-        <DockItem source="/dock/Chrome.png" ></DockItem>
-        <DockItem source="/dock/AppStore.png" ></DockItem>
-        <DockItem source="/dock/Messages.png" ></DockItem>
-        <DockItem source="/dock/maps.png" ></DockItem>
-        <DockItem source="/dock/Contacts.png" ></DockItem>
-        <DockItem source="/dock/email.png" ></DockItem>
-        <DockItem source="/dock/Podcasts.png" ></DockItem>
-        <DockItem source="/dock/Reminders.png" ></DockItem>
-        <DockItem source="/dock/Notes.png" ></DockItem>
-        <DockItem source="/dock/SystemPreferences.png" ></DockItem>
-        <DockItem source="/dock/Bin.png" ></DockItem>
-      </Dock>
+      <Dock items={dockItems} />
     </div>
   );
 }

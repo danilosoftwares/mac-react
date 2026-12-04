@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 export const Container = styled.div`
   height: 49px;
-  border: 0.5px solid #E6E6E6;
+  border: 0.5px solid var(--line);
   border-radius: 0px 10px 0px 0px;
   border-left: none;
 `
@@ -22,6 +22,21 @@ export const PriorNextContainer = styled.div`
   justify-content: space-around;
   align-items: center;
   width: 76px;
+`
+
+export const ArrowButton = styled.button`
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
 `
 
 export const LabelFolderContainer = styled.div`
@@ -61,7 +76,10 @@ export const LabelFolder = styled.label`
   font-size: 14px;
   line-height: 17px;
   letter-spacing: 0.08px;
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--text);
   margin-top: 6px;
   margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `

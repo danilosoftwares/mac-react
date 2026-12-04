@@ -12,6 +12,8 @@ import {
   FinderGroupLine,
   FinderContent,
   FinderIconButtonCircle,
+  FinderSideList,
+  FinderEmpty,
 } from './styles';
 import folder_label from './icon_finder_label.svg';
 import button_red from './button_red.svg';
@@ -20,7 +22,7 @@ import button_green from './button_green.svg';
 import { Header } from "./Header";
 import { Item } from "./Item";
 import { loadList } from "../../data/folders";
-import { useDrag } from "@use-gesture/react";
+import { useWindowDrag } from "../useWindowDrag";
 import { propsFinderContentItem, propsGroup, propsItemGroup } from "../../store/types";
 import { useDispatch } from "react-redux";
 import { decrement } from "../../store/store";
@@ -36,102 +38,156 @@ interface propsFinder {
   left: number;
   top: number;
   id: number;
+  zIndex?: number;
+  onFocus?: () => void;
 }
 
-export const Finder: React.FC<propsFinder> = ({ id, left, top }) => {
-  const [posLogo, setLogo] = useState({ x: 0, y: 50 });
-  const [canMove, setCanMove] = useState(false);
-  const [canDelete, setCanDelete] = useState(false);
-  const [idx, setIDX] = useState(99999);
-  const [identificador] = useState<number>(id);
+export const Finder: React.FC<propsFinder> = ({ id, left, top, zIndex = 1, onFocus }) => {
+  const { pos, dragHandlers } = useWindowDrag({ x: left, y: top });
   const dispatch = useDispatch();
 
-  const bindLogo = useDrag((params) => {
-    params.event.preventDefault();
-    if (canMove) {
-      const novo = { x: Math.trunc(params.offset[0]), y: Math.trunc(params.offset[1] + 50), };
-      if (novo !== posLogo) {
-        setIDX(idx + 9999);
-        setLogo(novo);
-      }
-    }
-    if (canDelete) {
-      setCanDelete(false);
-      dispatch(decrement(identificador));
-    }
-  });
-
   const [listFiles, setListFiles] = useState<propsGroup[]>(loadList());
-
-  const getNumber = () => {
-    const x = Math.floor(Math.random() * 9999) + 1;
-    return x;
-  }
+  const [stack, setStack] = useState<propsFinderContentItem[]>([]);
+  const [forwardStack, setForwardStack] = useState<propsFinderContentItem[]>([]);
 
   const createGroup = (index: number, title?: string, list?: Array<propsItemGroup>) => {
-    return <FinderGroupFolders key={index}><FinderLabelGroupFolders key={index} >{title}</FinderLabelGroupFolders> {createGroupList(title, list)}</FinderGroupFolders>
-  }
+    return (
+      <FinderGroupFolders key={`${title}-${index}`}>
+        <FinderLabelGroupFolders>{title}</FinderLabelGroupFolders>
+        {createGroupList(title, list)}
+      </FinderGroupFolders>
+    );
+  };
 
   const createGroupList = (title?: string, list?: Array<propsItemGroup>) => {
     return list?.map((item, index) => {
       return (
-        <FinderGroupLine key={index} selected={item.selected} onClick={(e) => clickGroup(title, item.label)}>
-          {item.color ? <FinderCircle key={index} color={item.color}></FinderCircle> : <FinderIconLabelGroup src={folder_label} alt="icon"></FinderIconLabelGroup>}
-          <FinderLabelGroup key={getNumber()} >{item.label}</FinderLabelGroup>
+        <FinderGroupLine key={`${title}-${item.label}-${index}`} selected={item.selected} onClick={() => clickGroup(title, item.label)}>
+          {item.color ? <FinderCircle color={item.color}></FinderCircle> : <FinderIconLabelGroup src={folder_label} alt=""></FinderIconLabelGroup>}
+          <FinderLabelGroup>{item.label}</FinderLabelGroup>
         </FinderGroupLine>
-      )
+      );
     });
-  }
+  };
 
   const clickGroup = (group?: string, label?: string) => {
-    let newList = listFiles.map((item, index) => {
+    const newList = listFiles.map((item) => {
       return {
-        label: item.label, items: item.items?.map((subitem, index) => {
-          return { label: subitem.label, color: subitem.color, items: subitem.items, selected: (subitem.label === label && item.label === group) }
-        })
+        label: item.label,
+        items: item.items?.map((subitem) => {
+          return {
+            label: subitem.label,
+            color: subitem.color,
+            items: subitem.items,
+            selected: subitem.label === label && item.label === group,
+          };
+        }),
       };
     });
     setListFiles(newList);
-  }
+    setStack([]);
+    setForwardStack([]);
+  };
 
   const readDataGroup = () => {
     return listFiles.map((item, index) => {
-      const nameGroup = item.label;
-      const itemsGroup = item.items;
-      return createGroup(index, nameGroup, itemsGroup);
+      return createGroup(index, item.label, item.items);
     });
-  }
+  };
 
-  const readDataFilesOfGroup = () => {
-    return listFiles.map((item, index) => {
-      const itemsGroup = item.items;
-      return itemsGroup?.map((itemGroup, index) => {
-        return itemGroup.selected ? <React.Fragment key={index}><Header key={index} label={itemGroup.label}></Header>{readDataFilesContentOfGroup(itemGroup.items)}</React.Fragment> : null;
-      });
-    });
-  }
+  const selectedEntry = (): propsItemGroup | undefined => {
+    for (const group of listFiles) {
+      const found = group.items?.find((item) => item.selected);
+      if (found) {
+        return found;
+      }
+    }
+    return undefined;
+  };
 
-  const readDataFilesContentOfGroup = (list?: Array<propsFinderContentItem>) => {
-    return <FinderContent key={getNumber()} > {list?.map((item, index) => {
-      return <Item key={getNumber()} label={item.label} icon={item.icon}></Item>
-    })} </FinderContent>;
-  }
+  const currentFolder = stack.length > 0 ? stack[stack.length - 1] : undefined;
+  const visibleItems = currentFolder ? (currentFolder.items ?? []) : (selectedEntry()?.items ?? []);
+  const headerLabel = currentFolder?.label ?? selectedEntry()?.label;
+
+  const openFolder = (item: propsFinderContentItem) => {
+    if (item.icon !== "folder") {
+      return;
+    }
+    setStack((previous) => [...previous, item]);
+    setForwardStack([]);
+  };
+
+  const goBack = () => {
+    if (stack.length === 0) {
+      return;
+    }
+    const leaving = stack[stack.length - 1];
+    setStack(stack.slice(0, -1));
+    setForwardStack((previous) => [leaving, ...previous]);
+  };
+
+  const goForward = () => {
+    if (forwardStack.length === 0) {
+      return;
+    }
+    const [next, ...rest] = forwardStack;
+    setStack((previous) => [...previous, next]);
+    setForwardStack(rest);
+  };
 
   return (
-
-    <FinderContainer {...bindLogo()} key={getNumber()} left={posLogo.x} top={posLogo.y} style={{ touchAction: 'none' }}>
+    <FinderContainer
+      left={pos.x}
+      top={pos.y}
+      onMouseDown={onFocus}
+      style={{ zIndex }}
+    >
       <FinderSide>
-        <FinderCloseBar onMouseMove={(e) => setCanMove(true)} onMouseLeave={(e) => setCanMove(false)} >
-          <FinderCircle onMouseMove={(e) => setCanDelete(true)} onMouseLeave={(e) => setCanDelete(false)} color={"red"}><FinderIconButtonCircle src={button_red} alt="nenhum"></FinderIconButtonCircle> </FinderCircle>
-          <FinderCircle color={"yellow"}><FinderIconButtonCircle src={button_yellow} alt="nenhum"></FinderIconButtonCircle> </FinderCircle>
-          <FinderCircle color={"green"}><FinderIconButtonCircle src={button_green} alt="nenhum"></FinderIconButtonCircle> </FinderCircle>
+        <FinderCloseBar
+          {...dragHandlers}
+          onPointerDown={(event) => {
+            onFocus?.();
+            dragHandlers.onPointerDown(event);
+          }}
+        >
+          <FinderCircle
+            data-no-drag="true"
+            color={"red"}
+            onClick={(event) => {
+              event.stopPropagation();
+              dispatch(decrement(id));
+            }}
+          ><FinderIconButtonCircle src={button_red} alt="" draggable={false}></FinderIconButtonCircle> </FinderCircle>
+          <FinderCircle color={"yellow"}><FinderIconButtonCircle src={button_yellow} alt="" draggable={false}></FinderIconButtonCircle> </FinderCircle>
+          <FinderCircle color={"green"}><FinderIconButtonCircle src={button_green} alt="" draggable={false}></FinderIconButtonCircle> </FinderCircle>
         </FinderCloseBar>
-        {readDataGroup()}
+        <FinderSideList>
+          {readDataGroup()}
+        </FinderSideList>
       </FinderSide>
       <FinderArea>
-        {readDataFilesOfGroup()}
+        <Header
+          label={headerLabel}
+          canBack={stack.length > 0}
+          canForward={forwardStack.length > 0}
+          onBack={goBack}
+          onForward={goForward}
+        />
+        <FinderContent>
+          {visibleItems.length === 0 ? (
+            <FinderEmpty>Esta pasta está vazia</FinderEmpty>
+          ) : (
+            visibleItems.map((item, index) => (
+              <Item
+                key={`${item.label}-${index}`}
+                label={item.label}
+                icon={item.icon}
+                onOpen={item.icon === "folder" ? () => openFolder(item) : undefined}
+              />
+            ))
+          )}
+        </FinderContent>
       </FinderArea>
     </FinderContainer>
-
   );
 };

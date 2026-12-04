@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const Container = styled.div`
+export const Container = styled.div<{ $clickable?: boolean }>`
   height: 94px;
   width: 118px;
   display: flex;  
@@ -8,10 +8,11 @@ export const Container = styled.div`
   align-items: center;
   justify-content: space-around;
   padding: 5px;
+  cursor: ${(props) => (props.$clickable ? "pointer" : "default")};
   
   :hover {
     > div {
-      background-color: #e3e1e3;
+      background-color: var(--selected);
     }
     > label {
       background-color: #0063b2;
@@ -24,7 +25,7 @@ export const Container = styled.div`
 export const ContainerImage = styled.div`
   height: 70px;
   width: 80px;
-  background-color: white;
+  background-color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,6 +42,6 @@ export const LabelFile = styled.label`
   font-weight: normal;
   font-size: 11px;
   line-height: 14px;
-  color: #000000;
+  color: var(--text);
   padding: 1px 3px 1px 3px;
 `
